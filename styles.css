@@ -93,6 +93,9 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 	flex-direction: column;
 	gap: 14px;
 	z-index: 5;
+	scrollbar-color: var(--primary)
+                     var(--bg);
+	scrollbar-width: thin;
 }
 
 .brand {

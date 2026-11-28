@@ -330,11 +330,17 @@ async function saveSync(){const syncEnabled=$('#syncEnabled').checked;const sync
 async function sendAI(message){if(chatBusy)return;if(!message.trim())return;if(!state.settings.model||!state.settings.hasApiKey){toast('ابتدا اتصال BoxAPI را در تنظیمات تکمیل کن.',true);return;}
   chatBusy=true;const history=[...(state.aiHistory||[])];history.push({role:'user',content:message,at:isoNow()});if(currentPage==='assistant')renderChatMessages();
   try{const result=await window.smartday.chat(message,history.slice(0,-1).slice(-12));
-    // AI tools run in the main process and update the local store; reload before saving chat history so stale renderer state cannot overwrite those actions.
-    state=await window.smartday.getState();history.push({role:'assistant',content:result.text,actions:result.actions||[],at:isoNow()});state.aiHistory=history.slice(-40);await persist();if(currentPage==='assistant')renderChatMessages();toast(result.actions?.length?`${num(result.actions.filter(a=>a.ok).length)} عملیات اجرا شد.`:'پاسخ دستیار دریافت شد.');}
-  catch(e){state=await window.smartday.getState();history.push({role:'assistant',content:'خطا در ارتباط با هوش مصنوعی: '+e.message,at:isoNow(),error:true});state.aiHistory=history.slice(-40);await persist();if(currentPage==='assistant')renderChatMessages();toast(e.message,true);}
+    state=await window.smartday.getState();history.push({role:'assistant',content:result.text,actions:result.actions||[],at:isoNow()});state.aiHistory=history.slice(-40);
+    if(currentPage==='assistant')renderChatMessages();
+    await persist();
+    toast(result.actions?.length?`${num(result.actions.filter(a=>a.ok).length)} عملیات اجرا شد.`:'پاسخ دستیار دریافت شد.');}
+  catch(e){state=await window.smartday.getState();history.push({role:'assistant',content:'خطا در ارتباط با هوش مصنوعی: '+e.message,at:isoNow(),error:true});state.aiHistory=history.slice(-40);
+    if(currentPage==='assistant')renderChatMessages();
+    await persist();
+    toast(e.message,true);}
   finally{chatBusy=false;const b=$('#chatSend');if(b)b.disabled=false;}
 }
+
 function renderChatMessages(){const node=$('#chatMessages');if(!node)return;const history=state.aiHistory||[];node.innerHTML=history.slice(-30).map(m=>`<div class="chat-bubble ${m.role==='user'?'user':'assistant'}">${esc(m.content)}${m.actions?.length?`<div class="tiny" style="margin-top:6px;opacity:.7">${num(m.actions.filter(x=>x.ok).length)} اقدام موفق</div>`:''}</div>`).join('')||empty('گفت‌وگو را شروع کن','از دستیار درباره برنامه یا اطلاعاتت سؤال کن.','✧');node.scrollTop=node.scrollHeight;}
 async function inspectWebsiteFromForm(){const url=$('#f_url')?.value.trim();if(!url)throw new Error('ابتدا آدرس وب‌سایت را وارد کن.');const label=$('#websiteInspectResult');label.textContent='در حال دریافت عنوان و توضیحات صفحه...';try{const info=await window.smartday.inspectWebsite(url);if($('#f_title'))$('#f_title').value=info.title;if($('#f_description'))$('#f_description').value=info.description;label.textContent=`عنوان و توضیحات دریافت شد · ${info.siteName||new URL(info.url).hostname}`;}catch(e){label.textContent=e.message;throw e;}}
 async function categorizeWebsite(id){const w=byId('websites',id);if(!w)return;await sendAI(`وب‌سایت زیر را دسته‌بندی کن. اطلاعات آن را بخوان و با ابزار update_item فقط فیلدهای category و در صورت نیاز description را تکمیل کن. اگر دسته‌بندی قبلی درست است حفظش کن.\nعنوان: ${w.title}\nURL: ${w.url}\nتوضیحات: ${w.description}\nفقط پس از به‌روزرسانی موفق نتیجه را گزارش بده.`);}
