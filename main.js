@@ -340,7 +340,7 @@ function trayImage() {
 function createTray() {
   if (tray) return;
   tray = new Tray(trayImage());
-  tray.setToolTip('SmartDay — دستیار شخصی');
+  tray.setToolTip('SmartDay — دستیار هوشمند رابین');
   updateTrayMenu();
   tray.on('click', showMainWindow);
   tray.on('double-click', showMainWindow);
@@ -370,7 +370,7 @@ function openExternalSafe(rawUrl) {
 function createMainWindow() {
   mainWindow = new BrowserWindow({
     width:1460,height:940,minWidth:1040,minHeight:700,show:false,backgroundColor:'#f6f5fa',
-    title:'SmartDay — دستیار شخصی',autoHideMenuBar:true,
+    title:'دستیار هوشمند رابین',autoHideMenuBar:true,
     webPreferences:{preload:path.join(__dirname,'preload.js'),contextIsolation:true,nodeIntegration:false,sandbox:true}
   });
   mainWindow.loadFile(path.join(__dirname,'index.html'));
@@ -401,12 +401,12 @@ function showMainWindow() {
 function createWidgetWindow() {
   if (widgetWindow && !widgetWindow.isDestroyed()) { widgetWindow.show(); widgetWindow.focus(); return; }
   widgetWindow = new BrowserWindow({
-    width:370,height:520,minWidth:330,minHeight:400,maxWidth:460,maxHeight:700,
-    frame:false,transparent:false,resizable:true,alwaysOnTop:true,skipTaskbar:true,show:false,
+    width:270,height:300,minWidth:250,minHeight:290,maxWidth:460,maxHeight:700,
+    frame:false,transparent:true,resizable:true,alwaysOnTop:false,skipTaskbar:true,show:false,
     backgroundColor:'#f7f6fb',webPreferences:{preload:path.join(__dirname,'preload.js'),contextIsolation:true,nodeIntegration:false,sandbox:true}
   });
   widgetWindow.loadFile(path.join(__dirname,'widget.html'));
-  widgetWindow.setAlwaysOnTop(true,'floating');
+  widgetWindow.setAlwaysOnTop(false,'floating');
   widgetWindow.setVisibleOnAllWorkspaces(true,{visibleOnFullScreen:true});
   widgetWindow.once('ready-to-show',()=>widgetWindow.show());
   widgetWindow.on('closed',()=>{widgetWindow=null;});
